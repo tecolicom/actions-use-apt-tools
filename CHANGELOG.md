@@ -1,6 +1,10 @@
 ## v1.8
 
-- upgrade actions/cache from v4 to v5
+- uses actions/cache@v6 (Node.js 24 runtime)
+
+## v1.7
+
+- include `path` parameter in the cache key hash seed
 
 ## v1.6
 
