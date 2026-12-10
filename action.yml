@@ -43,7 +43,8 @@ runs:
         method="${{ inputs.method }}"
         tools="${{ inputs.tools }}"
         path="${{ inputs.path }}"
-        hash=$( (uname -mrsv; echo $method $tools $path) | (md5sum||md5) | awk '{print $1}' )
+        uname -mrsv
+        hash=$( (uname -mrs; echo $method $tools $path) | (md5sum||md5) | awk '{print $1}' )
         key="${action_key:+$action_key-}$hash${given_key:+-$given_key}"
         [ "$cache" == 'workflow' ] && \
             key+="-${{ github.run_id }}-${{ github.run_attempt }}"
