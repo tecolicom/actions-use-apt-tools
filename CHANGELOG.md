@@ -1,3 +1,7 @@
+## v1.8
+
+- upgrade actions/cache from v4 to v5
+
 ## v1.6
 
 - introduce new `repos` parameter to specify additional repositories
