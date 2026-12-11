@@ -68,17 +68,19 @@ runs:
         : extract
         archive="${{ steps.setup.outputs.archive }}"
         ls -l $archive
-        [ -f $archive ] && sudo tar -C / -xvzf $archive
+        if [ -f $archive ]
+        then
+            echo "::group::extract $archive"
+            sudo tar -C / -xvzf $archive
+            echo "::endgroup::"
+        fi
 
     - id: update
       if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
       run: |
         : update
-
-        # unsure why, but these commands seem to break the GHA action log grouping and require manual group definition
-        # https://grok.com/share/bGVnYWN5_54fd6ddf-1d3b-4b26-8841-6c3bed12e16d
-
+        # output of steps in a composite action is not folded in the log
         echo "::group::update apt repositories"
         for repo in ${{ inputs.repos }}
         do
@@ -94,10 +96,7 @@ runs:
         steps.cache.outputs.cache-hit != 'true'
       uses: tecolicom/actions-install-and-archive@v1
       with:
-        run: |-
-          echo "::group::install and archive apt tools"
-          apt-get install -y ${{ inputs.tools }}
-          echo "::endgroup::"
+        run: apt-get install -y ${{ inputs.tools }}
         archive: ${{ steps.setup.outputs.archive }}
         path: ${{ inputs.path }}
         sudo: true
@@ -109,7 +108,9 @@ runs:
       shell: bash
       run: |
         : self install
+        echo "::group::install apt tools"
         sudo apt-get install -y ${{ inputs.tools }} 2>&1
+        echo "::endgroup::"
 
     - id: self-archive
       if: >-
@@ -121,7 +122,6 @@ runs:
         tools="${{ inputs.tools }}"
         archive="${{ steps.setup.outputs.archive }}"
         list=/tmp/dpkg.out
-        
         echo "::group::archive installed apt tools"
         dpkg -L $tools | while read f
         do

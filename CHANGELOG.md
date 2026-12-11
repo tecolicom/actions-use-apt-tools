@@ -1,3 +1,7 @@
+## v1.10
+
+- group command output in the log (#8 by @iloveitaly)
+
 ## v1.9
 
 - use OS release (ID, VERSION_ID) and architecture instead of kernel
